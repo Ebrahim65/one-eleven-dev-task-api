@@ -35,7 +35,7 @@ curl -X POST http://localhost:3000/sort \
 
 ---
 
-## Deploying to Render (Free, Recommended)
+## Deploying to Render
 
 1. Push this folder to a GitHub repo
 2. Go to https://render.com → New → Web Service
