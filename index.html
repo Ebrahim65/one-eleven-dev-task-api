@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Validator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: #1e1e2e;
+      --accent: #7fff6e;
+      --accent2: #ff6eb4;
+      --text: #e8e8f0;
+      --muted: #555570;
+      --mono: 'Space Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(127,255,110,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(127,255,110,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 20%, rgba(127,255,110,0.04) 0%, transparent 50%),
+                  radial-gradient(ellipse at 70% 80%, rgba(255,110,180,0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) rotate(0deg); }
+      to { transform: translate(2%, 2%) rotate(1deg); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .eyebrow::before, .eyebrow::after {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    h1 {
+      font-family: var(--sans);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 560px;
+      animation: fadeUp 0.6s ease 0.15s both;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 4px 4px 0 0;
+    }
+
+    .field {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      padding: 0.85rem 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder { color: var(--muted); }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(127,255,110,0.08);
+    }
+
+    button {
+      width: 100%;
+      padding: 1rem;
+      background: var(--accent);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 3px;
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      margin-top: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button:hover {
+      background: #a0ffb0;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(127,255,110,0.25);
+    }
+
+    button:active { transform: translateY(0); }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(0,0,0,0.2);
+      border-top-color: #0a0a0f;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin: 0 auto;
+    }
+
+    button.loading .btn-text { display: none; }
+    button.loading .spinner { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Result panel */
+    .result {
+      margin-top: 1.75rem;
+      border-radius: 3px;
+      overflow: hidden;
+      animation: fadeUp 0.4s ease both;
+      display: none;
+    }
+
+    .result.visible { display: block; }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .result.success .result-header {
+      background: rgba(127,255,110,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(127,255,110,0.2);
+      border-bottom: none;
+    }
+
+    .result.error .result-header {
+      background: rgba(255,110,180,0.1);
+      color: var(--accent2);
+      border: 1px solid rgba(255,110,180,0.2);
+      border-bottom: none;
+    }
+
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .result.success .dot { background: var(--accent); }
+    .result.error .dot { background: var(--accent2); }
+
+    .result-body {
+      padding: 1rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border: 1px solid;
+    }
+
+    .result.success .result-body {
+      background: rgba(127,255,110,0.04);
+      border-color: rgba(127,255,110,0.2);
+      color: #c8f5c0;
+    }
+
+    .result.error .result-body {
+      background: rgba(255,110,180,0.04);
+      border-color: rgba(255,110,180,0.2);
+      color: #ffc8e8;
+    }
+
+    /* URL preview */
+    .url-preview {
+      margin-top: 1.25rem;
+      padding: 0.75rem 1rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      word-break: break-all;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .url-preview.visible { display: block; }
+    .url-preview strong { color: var(--accent); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    footer {
+      margin-top: 2rem;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      animation: fadeUp 0.6s ease 0.3s both;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <p class="eyebrow">Endpoint Validator</p>
+      <h1>API <span>Test</span> Tool</h1>
+      <p class="subtitle">// validate your sort endpoint against the application task</p>
+    </header>
+
+    <div class="card">
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="url">API Endpoint URL</label>
+        <input type="url" id="url" placeholder="https://your-api.onrender.com/sort" />
+      </div>
+
+      <div class="url-preview" id="urlPreview">
+        <strong>→ Will call:</strong><br />
+        <span id="previewText"></span>
+      </div>
+
+      <button id="validateBtn" onclick="validate()">
+        <span class="btn-text">Run Validation</span>
+        <div class="spinner"></div>
+      </button>
+
+      <div class="result" id="result">
+        <div class="result-header">
+          <div class="dot"></div>
+          <span id="resultLabel">Response</span>
+        </div>
+        <div class="result-body" id="resultBody"></div>
+      </div>
+    </div>
+
+    <footer>built for the developer application task &nbsp;·&nbsp; powered by supabase</footer>
+  </div>
+
+  <script>
+    const BASE = 'https://yhxzjyykdsfkdrmdxgho.supabase.co/functions/v1/application-task';
+
+    const emailEl = document.getElementById('email');
+    const urlEl = document.getElementById('url');
+    const previewEl = document.getElementById('urlPreview');
+    const previewTextEl = document.getElementById('previewText');
+    const resultEl = document.getElementById('result');
+    const resultLabelEl = document.getElementById('resultLabel');
+    const resultBodyEl = document.getElementById('resultBody');
+    const btn = document.getElementById('validateBtn');
+
+    function updatePreview() {
+      const email = emailEl.value.trim();
+      const url = urlEl.value.trim();
+      if (email && url) {
+        const full = `${BASE}?url=${encodeURIComponent(url)}&email=${encodeURIComponent(email)}`;
+        previewTextEl.textContent = full;
+        previewEl.classList.add('visible');
+      } else {
+        previewEl.classList.remove('visible');
+      }
+    }
+
+    emailEl.addEventListener('input', updatePreview);
+    urlEl.addEventListener('input', updatePreview);
+
+    async function validate() {
+      const email = emailEl.value.trim();
+      const url = urlEl.value.trim();
+
+      if (!email || !url) {
+        showResult('error', 'Missing fields', 'Please enter both an email address and an API endpoint URL.');
+        return;
+      }
+
+      btn.classList.add('loading');
+      btn.disabled = true;
+      resultEl.classList.remove('visible');
+
+      const validationUrl = `${BASE}?url=${encodeURIComponent(url)}&email=${encodeURIComponent(email)}`;
+
+      try {
+        const res = await fetch(validationUrl);
+        const text = await res.text();
+        let pretty;
+        try {
+          pretty = JSON.stringify(JSON.parse(text), null, 2);
+        } catch {
+          pretty = text;
+        }
+
+        if (res.ok) {
+          showResult('success', `✓ Success — ${res.status} ${res.statusText}`, pretty);
+        } else {
+          showResult('error', `✗ Failed — ${res.status} ${res.statusText}`, pretty);
+        }
+      } catch (err) {
+        showResult('error', '✗ Network Error', `Could not reach the validation endpoint.\n\n${err.message}`);
+      } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    function showResult(type, label, body) {
+      resultEl.className = `result ${type} visible`;
+      resultLabelEl.textContent = label;
+      resultBodyEl.textContent = body;
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !btn.disabled) validate();
+    });
+  </script>
+</body>
+</html>
